@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -eq 0 ]]; then
+  echo "Usage: flakeme <tool> [tool...]" >&2
+  echo "Example: flakeme rust nodejs python" >&2
+  exit 1
+fi
+
+if [[ -f flake.nix ]]; then
+  echo "flake.nix already exists in this directory." >&2
+  exit 1
+fi
+
+tools="$*"
+
+prompt="Generate a flake.nix with a devShell that provides: ${tools}.
+
+Requirements:
+- Use flake-utils for eachDefaultSystem
+- The devShell should include the appropriate packages from nixpkgs for: ${tools}
+- Include any language-specific tooling that's standard (e.g. cargo for rust, npm for nodejs)
+- Output ONLY the raw nix code, no markdown fences, no explanation"
+
+echo "Generating flake.nix for: ${tools}..."
+claude -p "$prompt" > flake.nix
+
+echo "Created flake.nix"
